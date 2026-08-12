@@ -117,7 +117,7 @@ class ClassRouterMeta(type):
         namespace["__routes_map__"] = routes_map
         namespace["__routes__"] = list(routes_map.items())
 
-        return super().__new__(mcs, name, bases, namespace, **kwargs)
+        return super().__new__(mcs, name, bases, namespace)
 
 
 # ── Base controller ───────────────────────────────────────────────────────────
