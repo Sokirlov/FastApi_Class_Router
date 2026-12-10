@@ -1,26 +1,41 @@
-# Makefile
+.PHONY: install format lint typecheck test cov check build publish-test publish clean run
 
-run:
-	uv run uvicorn example:app --workers 1 --reload --use-colors --log-level debug --host 0.0.0.0 --port 8088
+install:          ## Install the project and dev dependencies
+	uv sync
+
+format:           ## Format code
+	uv run ruff format src tests
+	uv run ruff check src tests --fix
+
+lint:             ## Lint code
+	uv run ruff check src tests
+	uv run ruff format --check src tests
+
+typecheck:        ## Static type checking
+	uv run mypy src tests
+
+test:             ## Run tests
+	uv run pytest
+
+cov:              ## Run tests with coverage
+	uv run pytest --cov --cov-report=term-missing
+
+check: lint typecheck test   ## Everything CI runs
 
 pre-commit:
 	uv run pre-commit run --all-files
 
-format:
-	uv run ruff format
+build: clean      ## Build sdist and wheel into dist/
+	uv build
 
-chek_code:
-	uv run ruff check .
+publish-test: build   ## Upload to TestPyPI
+	uv publish --publish-url https://test.pypi.org/legacy/
 
-fix_imports:
-	uv run ruff check . --fix
+publish: build    ## Upload to PyPI
+	uv publish
 
-test:
-	uv run pytest tests -s -v -x
+clean:
+	rm -rf dist build .pytest_cache .mypy_cache .ruff_cache .coverage
 
-
-build_project:
-	uv run hatch build
-
-publish_pip:
-	uv run hatch publish
+run:              ## Run the example app
+	cd examples && uv run uvicorn example:app --reload --port 8088
