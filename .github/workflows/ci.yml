@@ -5,12 +5,21 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
       - run: uv sync --locked
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
@@ -27,6 +36,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
       - run: uv sync --locked
       - run: uv run pytest --cov --cov-report=term-missing
 
@@ -37,6 +47,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.10"
+          enable-cache: true
       - name: Test with the oldest supported FastAPI
         run: >
           uv run --isolated --no-project
@@ -50,5 +61,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
       - run: uv build
       - run: uvx twine check --strict dist/*
+
+  # Single required status check for branch protection.
+  ci-ok:
+    if: always()
+    needs: [lint, test, test-oldest-fastapi, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        run: |
+          echo '${{ toJSON(needs) }}'
+          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "false" ]
