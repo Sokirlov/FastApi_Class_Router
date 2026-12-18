@@ -1,6 +1,6 @@
 [project]
 name = "fastapi-class-router"
-version = "0.2.0"
+version = "0.2.1"
 description = "Class-based views (controllers) for FastAPI with per-request dependency injection in __init__."
 readme = "README.md"
 authors = [

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- CI: least-privilege permissions, concurrency cancel, uv cache, single `ci-ok` check.
+- Release workflow: separate build and publish jobs, the release tag must match
+  the `pyproject.toml` version, `twine check` before upload.
+- Added a manual TestPyPI workflow and Dependabot for actions and uv.
+
 ## [0.2.0] - 2026-12-10
 
 ### Fixed
